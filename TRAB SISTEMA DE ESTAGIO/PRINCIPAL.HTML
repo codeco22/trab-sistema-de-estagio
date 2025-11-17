@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+   <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Horas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Para o gráfico de linha -->
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #F5F5F5;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #fff;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .menu-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #007bff;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #007bff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 2rem;
+            gap: 1rem;
+        }
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            background-color: #e9ecef;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .tab:hover {
+            background-color: #d1ecf1;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+        .card-text {
+            font-size: 0.875rem;
+            color: #28a745;
+        }
+        .chart-container {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        canvas {
+            max-width: 100%;
+            height: 300px;
+        }
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+            .tabs {
+                padding: 1rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header>
+        <div class="menu-icon">☰</div>
+        <div class="title">Controle de horas</div>
+        <div class="avatar">U</div>
+    </header>
+
+    <!-- Seletor de Abas -->
+    <div class="tabs">
+        <button class="tab active" id="tab1">Minhas horas</button>
+        <button class="tab" id="tab2">Horas extras</button>
+      
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="container">
+        <!-- Cards de Informações -->
+        <div class="cards">
+            <div class="card">
+                <div class="card-title">Horas de estágio</div>
+                <div class="card-value">130 h</div>
+                <div class="card-text">+20% mês a mês</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Horas extras</div>
+                <div class="card-value">48 h</div>
+                <div class="card-text">+33% mês a mês</div>
+            </div>
+        </div>
+
+        <!-- Gráfico de Linha -->
+        <div class="chart-container">
+            <div class="chart-title">Evolução de Horas</div>
+            <canvas id="hoursChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript para alternar abas (simples, sem mudança de conteúdo real)
+        const tab1 = document.getElementById('tab1');
+        const tab2 = document.getElementById('tab2');
+
+        tab1.addEventListener('click', () => {
+            tab1.classList.add('active');
+            tab2.classList.remove('active');
+        });
+
+        tab2.addEventListener('click', () => {
+            tab2.classList.add('active');
+            tab1.classList.remove('active');
+        });
+
+        // Gráfico de linha usando Chart.js
+        const ctx = document.getElementById('hoursChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['23 Nov', '24 Nov', '25 Nov', '26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov'],
+                datasets: [{
+                    label: 'Horas',
+                    data: [100, 110, 120, 125, 130, 135, 140, 145],
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#007bff',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html> 
+</body>
+</html>
